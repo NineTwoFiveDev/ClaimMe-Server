@@ -129,7 +129,7 @@ protection:
   force-explosion-protection: false
 
 economy:
-  # Requires Vault and an economy plugin. This server ships Vault + EssentialsX economy, so it is on.
+  # Requires NineTwoFiveBanking, which this server ships, so it is on.
   enabled: true
   # Cost per chunk claimed. 0 makes claiming free.
   cost-per-chunk: 100.0
