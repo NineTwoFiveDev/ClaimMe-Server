@@ -1,0 +1,7 @@
+# Everything the server generates at runtime. Tracked templates live in config/ and are copied in by setup.sh.
+/server/
+# Plugin sources cloned by scripts/build-plugins.sh when no local checkout is found.
+/.work/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,17 @@
+# Third-party plugins, downloaded by scripts/setup.sh into server/plugins/ and checked against their SHA-256.
+# Format: <file name> <sha256> <url>
+# Lines starting with # are skipped. To add a plugin, append a line; `sha256sum <jar>` gives the hash.
+#
+# The economy is NineTwoFiveBanking, built from source by scripts/build-plugins.sh (not listed here).
+# EssentialsX    Basic commands (/home, /tpa, /spawn...). Its economy commands are not used: when two plugins
+#                register /pay, /balance or /baltop, EssentialsX steps aside for the other plugin.
+#                Chat and Spawn are optional modules from the same release.
+# PlaceholderAPI Soft dependency of ClaimMe and ClaimMarket (%claimme_*%, %claimmarket_*% placeholders).
+EssentialsX-2.22.0.jar bda4685105977fca2e209820a9f0ad24275bd103390a03236f38e59bfdac58e6 https://github.com/EssentialsX/Essentials/releases/download/2.22.0/EssentialsX-2.22.0.jar
+EssentialsXChat-2.22.0.jar e5b0211f98af1eaba712d9294997639a39209db1fc842394a0923820073ec65a https://github.com/EssentialsX/Essentials/releases/download/2.22.0/EssentialsXChat-2.22.0.jar
+EssentialsXSpawn-2.22.0.jar dd5377c4c921b9b67814209f4f6646ffbb959729003e721ec5e63c47c7c010b8 https://github.com/EssentialsX/Essentials/releases/download/2.22.0/EssentialsXSpawn-2.22.0.jar
+PlaceholderAPI-2.11.7.jar f5a4ea718baaab6118cfe8f3983ea3a5660af1ee8572360182a3d1b6dbf2eb5d https://github.com/PlaceholderAPI/PlaceholderAPI/releases/download/2.11.7/PlaceholderAPI-2.11.7.jar
+#
+# Not downloaded automatically (no stable direct-download URL); drop the jar into server/plugins/ by hand:
+#   LuckPerms  https://luckperms.net/download  Recommended for claimme.chunks.<n> and claimmarket.listings.<n>
+#   BlueMap or dynmap  Optional; ClaimMe draws claims on either map when it is installed.
