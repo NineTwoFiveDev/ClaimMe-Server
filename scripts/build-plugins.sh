@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds ClaimMe, ClaimMarket and ClaimMeRTP from source and installs their jars into server/plugins/.
+# Builds NineTwoFiveBanking, ClaimMe, ClaimMarket and ClaimMeRTP from source and installs their jars into server/plugins/.
 #
 # Sources are looked up in this order, per plugin:
-#   1. $CLAIMME_SRC, $CLAIMMARKET_SRC, $CLAIMMERTP_SRC   (a path to a checkout)
-#   2. a sibling checkout next to this repo: ../ClaimMe, ../ClaimMarket, ../ClaimMeRTP
+#   1. $BANKING_SRC, $CLAIMME_SRC, $CLAIMMARKET_SRC, $CLAIMMERTP_SRC   (a path to a checkout)
+#   2. a sibling checkout next to this repo: ../NineTwoFiveBanking, ../ClaimMe, ../ClaimMarket, ../ClaimMeRTP
 #   3. a clone into .work/src/ from GitHub (needs access to the private repos)
 #
 # A plugin whose repo has no Gradle build yet is skipped with a notice, so this works while ClaimMeRTP is
@@ -37,9 +37,9 @@ install_jar() {
   echo "    installed $(basename "$jar")"
 }
 
-# build <RepoName> <ENV_VAR> <gradle task> <jar glob> <installed prefix>
+# build <RepoName> <ENV_VAR> <gradle task> <jar glob> <installed prefix> [libs dir, default build/libs]
 build() {
-  local repo="$1" var="$2" task="$3" glob="$4" prefix="$5" src
+  local repo="$1" var="$2" task="$3" glob="$4" prefix="$5" libs="${6:-build/libs}" src
   log "$repo"
   if ! src="$(find_source "$repo" "$var")"; then
     warn "$repo: no source found and the clone failed; skipping"
@@ -52,11 +52,13 @@ build() {
   (cd "$src" && ./gradlew --quiet "$task")
   local jar
   # Newest matching jar, ignoring the thin/sources/javadoc jars the builds also produce.
-  jar="$(ls -t "$src"/build/libs/$glob 2>/dev/null | grep -Ev -- '-(thin|sources|javadoc)\.jar$' | head -n1 || true)"
-  [[ -n "$jar" ]] || die "$repo: build finished but no jar matching build/libs/$glob"
+  jar="$(ls -t "$src"/$libs/$glob 2>/dev/null | grep -Ev -- '-(thin|sources|javadoc)\.jar$' | head -n1 || true)"
+  [[ -n "$jar" ]] || die "$repo: build finished but no jar matching $libs/$glob"
   install_jar "$jar" "$prefix"
 }
 
+# The economy first: ClaimMe Premium and ClaimMarket need it for prices, upkeep and trading.
+build NineTwoFiveBanking BANKING_SRC :plugin:shadowJar 'NineTwoFiveBanking-*.jar' 'NineTwoFiveBanking-' plugin/build/libs
 case "${CLAIMME_EDITION}" in
   premium) build ClaimMe CLAIMME_SRC premiumJar 'ClaimMe-Premium-*.jar' 'ClaimMe-' ;;
   lite)    build ClaimMe CLAIMME_SRC liteJar 'ClaimMe-Lite-*.jar' 'ClaimMe-' ;;

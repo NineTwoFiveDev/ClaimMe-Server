@@ -2,11 +2,11 @@
 # Format: <file name> <sha256> <url>
 # Lines starting with # are skipped. To add a plugin, append a line; `sha256sum <jar>` gives the hash.
 #
-# Vault          Economy bridge. Required by ClaimMarket for trading and by ClaimMe Premium for claim prices/upkeep.
-# EssentialsX    Provides the actual economy (balances, /pay, /baltop) that Vault exposes. Chat and Spawn are
-#                optional modules from the same release.
+# The economy is NineTwoFiveBanking, built from source by scripts/build-plugins.sh (not listed here).
+# EssentialsX    Basic commands (/home, /tpa, /spawn...). Its economy commands are not used: when two plugins
+#                register /pay, /balance or /baltop, EssentialsX steps aside for the other plugin.
+#                Chat and Spawn are optional modules from the same release.
 # PlaceholderAPI Soft dependency of ClaimMe and ClaimMarket (%claimme_*%, %claimmarket_*% placeholders).
-Vault-1.7.3.jar a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar
 EssentialsX-2.22.0.jar bda4685105977fca2e209820a9f0ad24275bd103390a03236f38e59bfdac58e6 https://github.com/EssentialsX/Essentials/releases/download/2.22.0/EssentialsX-2.22.0.jar
 EssentialsXChat-2.22.0.jar e5b0211f98af1eaba712d9294997639a39209db1fc842394a0923820073ec65a https://github.com/EssentialsX/Essentials/releases/download/2.22.0/EssentialsXChat-2.22.0.jar
 EssentialsXSpawn-2.22.0.jar dd5377c4c921b9b67814209f4f6646ffbb959729003e721ec5e63c47c7c010b8 https://github.com/EssentialsX/Essentials/releases/download/2.22.0/EssentialsXSpawn-2.22.0.jar
