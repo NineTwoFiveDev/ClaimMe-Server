@@ -24,13 +24,18 @@ EULA=true ./start.sh      # first start: accepts the Minecraft EULA (https://aka
 | ClaimMe (Premium) | built from source | Claims. `CLAIMME_EDITION=lite` in `versions.env` for Lite |
 | ClaimMarket | built from source | Auction house and buy orders, with ClaimMe land perks |
 | ClaimMeRTP | skipped until it has a build | `scripts/build-plugins.sh` picks it up automatically |
+| NineTwoFivePermissions | built from source | Groups, permissions, prefixes and limits (`/perm`). Replaces LuckPerms |
 | NineTwoFiveBanking | built from source | The economy: balances, `/pay`, `/balance`, `/baltop`, `/eco`. Required by ClaimMarket trading and ClaimMe Premium prices/upkeep |
-| EssentialsX (+ Chat, Spawn) | 2.22.0 | Basic commands. Its economy commands step aside for NineTwoFiveBanking's |
+| NineTwoFiveBasics | built from source | `/home`, `/tpa`, `/spawn`, warps, kits, chat format, moderation. Replaces EssentialsX (+ Chat, Spawn) |
 | PlaceholderAPI | 2.11.7 | Soft dependency of ClaimMe and ClaimMarket |
 
-Recommended but added by hand (no stable direct download URL): **LuckPerms**, so you can grant
-`claimme.chunks.<n>` and `claimmarket.listings.<n>`. Optional: **BlueMap** or **dynmap**, which ClaimMe draws
-claims on.
+Limits are granted through NineTwoFivePermissions, for example `/perm group vip permission set basics.homes.5`,
+`claimme.chunks.<n>` or `claimmarket.listings.<n>`. Chat prefixes set there show up in NineTwoFiveBasics' chat format.
+Optional: **BlueMap** or **dynmap**, which ClaimMe draws claims on.
+
+Moving from EssentialsX and LuckPerms: `setup.sh` removes their jars (and Vault's) from `server/plugins/` but keeps
+their data folders. Run `/basics import essentials` once to bring over homes, warps and the spawn. LuckPerms groups
+have to be recreated with `/perm` (or `/perm import` from a YAML file); there is no automatic LuckPerms import yet.
 
 Storage is SQLite for both plugins, which needs no setup on a single server. For a network, switch
 `storage.type` to `mysql` in each plugin's config.
@@ -42,8 +47,7 @@ newer. ClaimMe's build also checks its jars against Paper 26.3. The server runs 
 
 - It is the newest Minecraft that still runs on Java 21, which is what both plugins are built for and what
   most hosts provide. 26.x needs Java 25.
-- Every third-party plugin above has an official release for it. EssentialsX 2.22.0 supports 1.21.11 and
-  26.1.2; 26.3 support is only on its development branch so far.
+- Every plugin above supports it. Our own plugins are compiled against Paper 1.21.11.
 - Worlds can only move forward. Starting on 1.21.11 keeps the option of moving to 26.x later.
 
 To upgrade: `scripts/update-paper.sh 26.3`, set `JAVA_VERSION=25` in `versions.env`, check every jar in
@@ -57,7 +61,7 @@ versions.env            Minecraft version, pinned Paper build + SHA-256, Java ve
 plugins.lock            third-party plugin jars with pinned SHA-256 and download URLs
 start.sh                starts server/ with Aikar's flags; checks Java version and EULA
 scripts/setup.sh        downloads, builds and installs configs (--skip-build, --force-config)
-scripts/build-plugins.sh  builds NineTwoFiveBanking, ClaimMe, ClaimMarket, ClaimMeRTP and copies the jars to server/plugins/
+scripts/build-plugins.sh  builds the NineTwoFive plugins, ClaimMe, ClaimMarket, ClaimMeRTP and copies the jars to server/plugins/
 scripts/update-paper.sh moves versions.env to the newest Paper build
 config/                 config templates, copied into server/ only where the file doesn't exist yet
 server/                 the running server (git-ignored)
@@ -79,9 +83,14 @@ Changes from the plugin defaults:
 
 `scripts/build-plugins.sh` uses, per plugin, the first of:
 
-1. `BANKING_SRC`, `CLAIMME_SRC`, `CLAIMMARKET_SRC`, `CLAIMMERTP_SRC`: a path to a checkout.
-2. A sibling checkout next to this repo (`../NineTwoFiveBanking`, `../ClaimMe`, `../ClaimMarket`, `../ClaimMeRTP`).
+1. `PERMISSIONS_SRC`, `BANKING_SRC`, `BASICS_SRC`, `CLAIMME_SRC`, `CLAIMMARKET_SRC`, `CLAIMMERTP_SRC`: a path
+   to a checkout.
+2. A sibling checkout next to this repo (`../NineTwoFivePermissions`, `../NineTwoFiveBanking`,
+   `../NineTwoFiveBasics`, `../ClaimMe`, `../ClaimMarket`, `../ClaimMeRTP`).
 3. A clone into `.work/src/` from GitHub.
+
+NineTwoFiveBanking is also found under its first name, `NoneTwoFiveBanking`, for both the sibling checkout and the
+clone.
 
 A repo without a Gradle build is skipped with a warning, so the server works while ClaimMeRTP is empty.
 When ClaimMeRTP gets its build, check the task and jar name at the bottom of `build-plugins.sh` and put its
