@@ -28,13 +28,24 @@ download "https://fill-data.papermc.io/v1/objects/$PAPER_SHA256/paper-$MINECRAFT
 log "Third-party plugins (plugins.lock)"
 while read -r name sha url; do
   [[ -z "${name:-}" || "$name" == \#* ]] && continue
-  # Drop older versions of the same plugin, e.g. EssentialsX-2.21.0.jar when installing 2.22.0.
+  # Drop older versions of the same plugin, e.g. PlaceholderAPI-2.11.6.jar when installing 2.11.7.
   base="${name%-*}"
   for old in "$SERVER_DIR/plugins/$base"-*.jar; do
     [[ -e "$old" && "$(basename "$old")" != "$name" && "$(basename "$old")" =~ ^$base-[0-9] ]] && rm -f "$old"
   done
   download "$url" "$SERVER_DIR/plugins/$name" "$sha"
 done < "$REPO_ROOT/plugins.lock"
+
+# Plugins our own builds replace. Only the jars go; their data folders stay in server/plugins/ so
+# `/basics import essentials` can read EssentialsX's homes and warps.
+for retired in Vault EssentialsX EssentialsXChat EssentialsXSpawn LuckPerms; do
+  for jar in "$SERVER_DIR/plugins/$retired"-*.jar "$SERVER_DIR/plugins/$retired".jar; do
+    [[ -e "$jar" ]] || continue
+    # EssentialsX-*.jar also matches EssentialsXChat-*.jar; that is fine, it is retired too.
+    rm -f "$jar"
+    echo "    removed retired plugin $(basename "$jar")"
+  done
+done
 
 if $skip_build; then
   log "Skipping plugin builds (--skip-build)"
