@@ -14,6 +14,8 @@ EULA=true ./start.sh      # first start: accepts the Minecraft EULA (https://aka
 ./start.sh                # later starts
 ```
 
+After the first start, work through [docs/TESTING.md](docs/TESTING.md), the in-game test checklist for every plugin.
+
 `MEMORY=6G ./start.sh` sets the heap (default 4G). `RESTART=true ./start.sh` restarts after a crash.
 
 ## What's on the server
