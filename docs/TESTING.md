@@ -46,8 +46,8 @@ Contents:
 - [ ] ClaimMe logs its edition as Premium and finds NineTwoFiveBanking.
 - [ ] ClaimMarket finds NineTwoFiveBanking and ClaimMe (no "no economy plugin" warning).
 - [ ] NineTwoFiveBasics enables every module in `modules:` with no errors.
-- [ ] ClaimMeRTP finds ClaimMe. It will report **no economy**: it only knows Vault, which is no longer installed
-      (see [RTP economy](#rtp-economy)).
+- [ ] ClaimMeRTP finds ClaimMe and NineTwoFiveBanking (`Found NineTwoFiveBanking.`), and logs no
+      "players can use /rtp for free" warning.
 - [ ] `/plugins` in game shows every plugin in green.
 - [ ] `/papi list` shows the `ntfp`, `ntfbanking`, `claimmarket` and `claimmertp` expansions.
 
@@ -472,14 +472,22 @@ See [ClaimMe payments](#claimme-payments-through-banking).
 - [ ] Give the player `claimmertp.cooldown.vip`: their cooldown is 120 seconds instead of 300.
       With both `vip` and `mvp`, the lower one (30) wins.
 
-### RTP economy
+### RTP economy (through NineTwoFiveBanking)
 
-ClaimMeRTP still charges through **Vault**, which this server no longer has. `economy.enabled` is false by
-default, so nothing breaks, but RTP costs can't work until ClaimMeRTP is moved to NineTwoFiveBanking.
-**Leave `economy.enabled: false`**: if it is turned on, every `/rtp`, RTP sign and zone is refused with
-"economy unavailable" for anyone without `claimmertp.bypass.cost`.
+ClaimMeRTP charges through NineTwoFiveBanking. For these checks set `economy.enabled: true` and `cost: 100` in
+`plugins/ClaimMeRTP/config.yml`, then `/crtpa reload`.
 
-- [ ] `/crtpa debug` shows no economy, and `/rtp` works for free for the player.
+- [ ] `/crtpa debug` shows the economy as NineTwoFiveBanking.
+- [ ] Player with $0: `/rtp` is refused with "You need $100.00 to RTP. You have $0.00."
+- [ ] `/eco give <player> 250`, then `/rtp`: "Charged $100.00 for this teleport.", `/bal` shows $150.00, and they teleport.
+- [ ] Cancel the warmup by moving: "Refunded $100.00." (`refund-on-failure: true`).
+- [ ] With `charge-upfront: false`: no charge at the start; the money is taken just before the teleport.
+- [ ] The admin (op, `claimmertp.bypass.cost`) is never charged.
+- [ ] `/crtpa send <player>` never charges.
+- [ ] RTP signs and zones charge the same way.
+- [ ] Without NineTwoFiveBanking (test server only: remove its jar and restart), with `economy.enabled: true`:
+      the console warns "players can use /rtp for free" at startup, `/rtp` works for free for the player, and
+      the first paid `/rtp` logs one "RTP is free until it is" warning (not one per teleport).
 
 ---
 
@@ -507,9 +515,16 @@ These are the ones most likely to break, because they only work when two plugins
 
 ### ClaimMe and ClaimMarket limits from Permissions
 
-ClaimMe and ClaimMarket read the numbered **permission node**, not meta. `meta set claimme.chunks 20` has no effect
-on them; use `permission set claimme.chunks.20`.
+Both read NineTwoFivePermissions meta as well as numbered nodes. ClaimMe follows the shared rule (meta `<key>`, then
+`<key>.unlimited`, then the highest `<key>.<n>`). In ClaimMarket, meta replaces the config limit exactly, while
+nodes only ever raise it.
 
+- [ ] `/perm group vip meta set claimme.chunks 200`, player in vip: the claim menu shows max 200 chunks, whatever
+      their play time.
+- [ ] `/perm user <player> meta set claimme.claims 8`: max claims becomes 8.
+- [ ] Meta beats the node: with meta `claimme.chunks 30` and node `claimme.chunks.50`, the limit is 30.
+- [ ] Meta `claimme.chunks 0` means unlimited (∞). So does node `claimme.chunks.unlimited`.
+- [ ] `meta unset claimme.chunks`: the menu goes back to the play-time allowance (no relog).
 - [ ] `/perm user <player> permission set claimme.chunks.20`: the claim menu shows max 20 chunks.
 - [ ] `/perm user <player> permission set claimme.claims.8`: max claims becomes 8.
 - [ ] With both `claimme.chunks.10` and `claimme.chunks.20` (one from a group), the highest (20) wins.
@@ -517,6 +532,12 @@ on them; use `permission set claimme.chunks.20`.
 - [ ] `/perm user <player> permission set claimmarket.listings.25`: `%claimmarket_listings_max%` shows 25 and they
       can list more than 10.
 - [ ] `claimmarket.orders.unlimited` removes the order cap.
+- [ ] `/perm group vip meta set claimmarket.listings 25`, player in vip: `%claimmarket_listings_max%` shows 25 and
+      the 26th listing is refused. Meta below the config value lowers it: meta `claimmarket.listings 3` stops them
+      at 3.
+- [ ] `/perm user <player> meta set claimmarket.orders 1`: the second buy order is refused.
+- [ ] Offline player: `/papi parse <offline player> %claimmarket_listings_max%` shows their meta value (the very
+      first call may show the config value while their data loads; run it again).
 - [ ] A node granted through a group (not directly on the player) also works.
 - [ ] A node with `world=world` context counts only in that world.
 
